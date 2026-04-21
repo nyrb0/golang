@@ -2,48 +2,52 @@ package main
 
 import (
 	"fmt"
-	"html/template"
 	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
 )
 
 type User struct {
-	Name       string
-	Age        uint16
-	Money      int16
-	Avg_grades float64
-	Happiness  float64
-	Hobbies []string
+	ID   int    `json:id`
+	Name string `json:"id"`
+	Age  int    `json:"age"`
 }
 
-func home_page(w http.ResponseWriter, r *http.Request) {
-	bob := User{ "Nurbolot",12,34,4.4,32,[]string{"Football","Scate","Dance"}}
-	// bob.setNewName("Alex")
-	// fmt.Fprint(w, `<h1></h1>`)
-	tmpl,_ := template.ParseFiles("templates/home_page.html")
-	tmpl.Execute(w, bob)
-	}
-
-func(u User) getAllInfo()string{
-	return fmt.Sprintf("User name is %s He is %d and he has many equeal:: %d",u.Name,u.Age,u.Money )
-}
-
-func (u *User) setNewName(newName string){
-	u.Name = newName
-}
-
-
-func contacts_page(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprint(w, "contacts_page")
+var users = []User{
+	{ID: 1, Name: "Nurbolot", Age: 25},
+	{ID: 2, Name: "Daniar", Age: 23},
 }
 
 func main() {
+	r := gin.Default()
+	
+	r.GET("/", )
+	r.GET("/users", getUsers)
+	r.GET("/users/:id", getUser)
 
-	http.HandleFunc("/", home_page)
-
-	http.HandleFunc("/contacts/", contacts_page)
-
-	fmt.Println("server started :8080")
-
-	http.ListenAndServe(":8080", nil)
-
+	fmt.Println("Запущен на порте 8080")
+	r.Run(":8080")
 }
+
+func getUsers(c *gin.Context){
+	c.JSON(http.StatusOK,users)
+}
+
+
+func getUser(c *gin.Context){
+	id ,_:= strconv.Atoi(c.Param("id"))
+
+	for _,user := range users{
+		if user.ID == id {
+			c.JSON(http.StatusOK,user)
+			return
+		}
+	}
+
+	c.JSON(http.StatusNotFound,gin.H{
+		"error": "user not found",
+	})
+}
+
+
